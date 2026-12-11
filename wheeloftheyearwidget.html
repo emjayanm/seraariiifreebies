@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel of the Year Countdown | Seraariii Studio</title>
+<!--
+  Wheel of the Year Countdown
+  A free Notion widget by Seraariii Studio
+
+  Free to use in personal and business Notion workspaces.
+  Please don't resell this widget or include it in templates you sell,
+  and please keep this credit in the code. Thank you!
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
+<style>
+  :root {
+    --bg: #faf6ef;
+    --ink: #3b2f2a;
+    --muted: #8a7a6d;
+    --line: #e6dccc;
+    --accent: #b8863b;
+    --radius: 14px;
+  }
+  .dark {
+    --bg: #1f1b2b;
+    --ink: #f1e9dc;
+    --muted: #a99db3;
+    --line: #3b344b;
+    --accent: #d9b26f;
+  }
+
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: transparent;
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    position: relative;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 120px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 18px 24px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    overflow: hidden;
+  }
+
+  /* ---------- Wheel ---------- */
+  .wheel {
+    flex: 0 0 auto;
+    width: min(240px, 44vw, calc(100vh - 40px));
+    aspect-ratio: 1;
+  }
+  .wheel svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .ring       { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  .ring-inner { fill: none; stroke: var(--line); stroke-width: .6; stroke-dasharray: 1.5 3; }
+  .spoke      { stroke: var(--line); stroke-width: .6; }
+  .progress   { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+  .node       { fill: var(--bg); stroke: var(--muted); stroke-width: 1.1; }
+  .node.next  { fill: var(--accent); stroke: var(--accent); }
+  .halo       { fill: var(--accent); opacity: .18; }
+  .now-dot    { fill: var(--ink); }
+  .label {
+    font-size: 8.2px;
+    fill: var(--muted);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    letter-spacing: .02em;
+  }
+  .label.next { fill: var(--ink); font-weight: 600; }
+  .small-wheel .label:not(.next) { display: none; }
+
+  .center-num {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: 50px;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: alphabetic;
+  }
+  .center-num.word { font-size: 30px; }
+  .center-unit {
+    font-size: 7.5px;
+    letter-spacing: .22em;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+
+  /* ---------- Text ---------- */
+  .info { min-width: 0; max-width: 340px; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eb-compact { display: none; color: var(--accent); font-weight: 600; }
+  .name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(30px, 6vw, 42px);
+    line-height: 1.02;
+    margin: 6px 0 6px;
+  }
+  .when { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .when b { color: var(--accent); font-weight: 600; }
+  .desc { font-size: 13.5px; line-height: 1.55; margin: 12px 0 0; }
+  .then {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .then span { color: var(--ink); }
+
+  .credit {
+    position: absolute;
+    right: 12px;
+    bottom: 7px;
+    font-size: 9.5px;
+    letter-spacing: .04em;
+    color: var(--muted);
+    opacity: .75;
+    text-decoration: none;
+  }
+  a.credit:hover { opacity: 1; }
+
+  /* ---------- Narrow: stack the wheel on top ---------- */
+  @media (max-width: 479px) {
+    .card { flex-direction: column; gap: 14px; text-align: center; padding: 16px 18px 24px; }
+    .wheel { width: min(210px, 68vw, calc(100vh - 250px)); min-width: 120px; }
+    .info { max-width: 100%; }
+  }
+
+  /* ---------- Short or compact: text only ---------- */
+  @media (max-height: 229px) {
+    .wheel { display: none; }
+    .eb-full { display: none; }
+    .eb-compact { display: inline; }
+  }
+  @media (max-height: 169px) {
+    .desc { display: none; }
+  }
+  @media (max-height: 159px) {
+    .then { display: none; }
+  }
+  .compact .wheel { display: none; }
+  .compact .eb-full { display: none; }
+  .compact .eb-compact { display: inline; }
+  .compact.card { text-align: left; }
+  .compact .info { max-width: 100%; }
+
+  .no-desc .desc { display: none; }
+  .no-credit .credit { display: none; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="wheel" id="wheel" aria-hidden="true"></div>
+    <div class="info" aria-live="polite">
+      <div class="eyebrow"><span class="eb-full" id="ebFull">Next on the Wheel</span><span class="eb-compact" id="ebCompact"></span></div>
+      <div class="name" id="name"></div>
+      <div class="when" id="when"></div>
+      <p class="desc" id="desc"></p>
+      <div class="then" id="then"></div>
+    </div>
+    <span class="credit" id="credit">Seraariii Studio</span>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Add your shop or website link here to make the credit clickable.
+  var CREDIT_URL = "";
+
+  /* =========================================================
+     Settings from the link (all optional)
+     ?theme=dark  ?accent=7a5c99  ?bg=transparent  ?text=222222
+     ?hemisphere=south  ?layout=compact  ?lammas=1
+     ?desc=off  ?credit=off
+     ========================================================= */
+  var params = new URLSearchParams(location.search);
+  var opt = function (k, d) { var v = params.get(k); return v === null || v === "" ? d : v.toLowerCase(); };
+  var isHex = function (v) { return /^[0-9a-f]{3}([0-9a-f]{3})?([0-9a-f]{2})?$/i.test(v); };
+
+  var card = document.getElementById("card");
+  var root = document.documentElement;
+
+  if (opt("theme", "light") === "dark") root.classList.add("dark");
+  var accent = opt("accent", "");
+  if (isHex(accent)) root.style.setProperty("--accent", "#" + accent);
+  var text = opt("text", "");
+  if (isHex(text)) root.style.setProperty("--ink", "#" + text);
+  var bg = opt("bg", "");
+  if (bg === "transparent" || bg === "none") { root.style.setProperty("--bg", "transparent"); root.style.setProperty("--radius", "0"); }
+  else if (isHex(bg)) root.style.setProperty("--bg", "#" + bg);
+  if (opt("layout", "auto") === "compact") card.classList.add("compact");
+  if (opt("desc", "on") === "off") card.classList.add("no-desc");
+  if (opt("credit", "on") === "off") card.classList.add("no-credit");
+
+  var SOUTH = opt("hemisphere", "north") === "south";
+  var LAMMAS = ["1", "true", "yes", "on"].indexOf(opt("lammas", "0")) !== -1;
+
+  if (CREDIT_URL) {
+    var c = document.getElementById("credit");
+    var a = document.createElement("a");
+    a.className = "credit"; a.id = "credit"; a.href = CREDIT_URL; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = c.textContent;
+    c.replaceWith(a);
+  }
+
+  /* =========================================================
+     The eight sabbats, in wheel order (Yule at the top)
+     ========================================================= */
+  var SABBATS = [
+    { id: "yule",       name: "Yule",       sub: "Winter Solstice",       desc: "The longest night of the year. From here the days grow longer as the light slowly returns." },
+    { id: "imbolc",     name: "Imbolc",     sub: "First stirrings of spring", desc: "A quiet festival of candles and the hearth. Seeds of new intentions begin to wake beneath the frost." },
+    { id: "ostara",     name: "Ostara",     sub: "Spring Equinox",        desc: "Day and night stand in balance. A time for planting, fresh starts, and welcoming new growth." },
+    { id: "beltane",    name: "Beltane",    sub: "Fire festival",         desc: "A celebration of blossoms, passion, and creative fire as spring opens into summer." },
+    { id: "litha",      name: "Litha",      sub: "Summer Solstice",       desc: "The longest day of the year. The sun is at its height, so celebrate abundance and your own inner light." },
+    { id: "lughnasadh", name: "Lughnasadh", sub: "First harvest",         desc: "The first grain harvest. A time to bake bread, count your blessings, and enjoy what you've grown." },
+    { id: "mabon",      name: "Mabon",      sub: "Autumn Equinox",        desc: "Light and dark balance once more. Gather the second harvest and give thanks before the year turns inward." },
+    { id: "samhain",    name: "Samhain",    sub: "Final harvest",         desc: "The final harvest and the witch's new year. Honor your ancestors and reflect as the veil grows thin." }
+  ];
+  if (LAMMAS) SABBATS[5].name = "Lammas";
+
+  // When each sabbat falls. Fixed dates use [month (0-11), day].
+  // Solstices and equinoxes are calculated for each year.
+  var NORTH_DATES = { samhain: [9, 31], imbolc: [1, 1], beltane: [4, 1], lughnasadh: [7, 1],
+                      yule: "dec", ostara: "mar", litha: "jun", mabon: "sep" };
+  var SOUTH_DATES = { samhain: [4, 1], imbolc: [7, 1], beltane: [9, 31], lughnasadh: [1, 1],
+                      yule: "jun", ostara: "sep", litha: "dec", mabon: "mar" };
+  var DATES = SOUTH ? SOUTH_DATES : NORTH_DATES;
+
+  /* =========================================================
+     Solstice and equinox times (Jean Meeus, Astronomical
+     Algorithms, ch. 27). Accurate to about a minute.
+     ========================================================= */
+  var TERMS = [
+    [485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],
+    [156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],
+    [70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],
+    [45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],
+    [17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],
+    [12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]
+  ];
+  var MEAN = {
+    mar: [2451623.80984, 365242.37404,  0.05169, -0.00411, -0.00057],
+    jun: [2451716.56767, 365241.62603,  0.00325,  0.00888, -0.00030],
+    sep: [2451810.21715, 365242.01767, -0.11575,  0.00337,  0.00078],
+    dec: [2451900.05952, 365242.74049, -0.06223, -0.00823,  0.00032]
+  };
+  var rad = Math.PI / 180;
+  var seasonCache = {};
+
+  function seasonDate(year, which) {
+    var key = year + which;
+    if (seasonCache[key]) return seasonCache[key];
+    var m = MEAN[which], Y = (year - 2000) / 1000;
+    var jde0 = m[0] + m[1] * Y + m[2] * Y * Y + m[3] * Y * Y * Y + m[4] * Y * Y * Y * Y;
+    var T = (jde0 - 2451545.0) / 36525;
+    var W = (35999.373 * T - 2.47) * rad;
+    var dl = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W);
+    var S = 0;
+    for (var i = 0; i < TERMS.length; i++) S += TERMS[i][0] * Math.cos((TERMS[i][1] + TERMS[i][2] * T) * rad);
+    var jde = jde0 + 0.00001 * S / dl;
+    var deltaT = 69 + 0.4 * (year - 2020);              // seconds, close enough for a countdown
+    var ms = (jde - 2440587.5) * 86400000 - deltaT * 1000;
+    return (seasonCache[key] = new Date(ms));
+  }
+
+  /* =========================================================
+     Build the list of upcoming sabbats
+     ========================================================= */
+  function dayKey(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  function eventsAround(year) {
+    var list = [];
+    for (var y = year - 1; y <= year + 1; y++) {
+      SABBATS.forEach(function (s, slot) {
+        var rule = DATES[s.id], when, exact = false;
+        if (typeof rule === "string") { when = seasonDate(y, rule); exact = true; }
+        else { when = new Date(y, rule[0], rule[1]); }
+        list.push({ s: s, slot: slot, when: when, exact: exact, key: dayKey(when), start: startOfDay(when) });
+      });
+    }
+    list.sort(function (a, b) { return a.when - b.when; });
+    return list;
+  }
+
+  /* =========================================================
+     Drawing
+     ========================================================= */
+  var NS = "http://www.w3.org/2000/svg";
+  var C = 100, R = 70, LR = 89;
+  function angleFor(slot) { return (-90 + slot * 45) * rad; }
+  function pt(a, r) { return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
+  function el(tag, attrs, txt) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  function drawWheel(prev, next, frac, days) {
+    var svg = el("svg", { viewBox: "-16 -12 232 224" });
+
+    svg.appendChild(el("circle", { cx: C, cy: C, r: R, "class": "ring" }));
+    svg.appendChild(el("circle", { cx: C, cy: C, r: R - 14, "class": "ring-inner" }));
+
+    // spokes between the inner ring and the outer ring
+    for (var i = 0; i < 8; i++) {
+      var a = angleFor(i), p1 = pt(a, R - 14), p2 = pt(a, R - 5);
+      svg.appendChild(el("line", { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], "class": "spoke" }));
+    }
+
+    // progress arc from the last sabbat to today
+    var a0 = angleFor(prev.slot);
+    var aNow = a0 + frac * (45 * rad);
+    if (frac > 0.002) {
+      var s = pt(a0, R), e = pt(aNow, R);
+      svg.appendChild(el("path", { d: "M" + s[0] + " " + s[1] + " A" + R + " " + R + " 0 0 1 " + e[0] + " " + e[1], "class": "progress" }));
+    }
+
+    // the eight sabbats
+    SABBATS.forEach(function (sb, slot) {
+      var a = angleFor(slot), p = pt(a, R), lp = pt(a, LR);
+      var isNext = slot === next.slot;
+      if (isNext) svg.appendChild(el("circle", { cx: p[0], cy: p[1], r: 10, "class": "halo" }));
+      svg.appendChild(el("circle", { cx: p[0], cy: p[1], r: isNext ? 5.5 : 3.6, "class": "node" + (isNext ? " next" : "") }));
+      svg.appendChild(el("text", { x: lp[0], y: lp[1], "class": "label" + (isNext ? " next" : "") }, sb.name));
+    });
+
+    // today marker
+    if (days > 0) {
+      var n = pt(aNow, R);
+      svg.appendChild(el("circle", { cx: n[0], cy: n[1], r: 2.6, "class": "now-dot" }));
+    }
+
+    // center countdown
+    if (days === 0) {
+      svg.appendChild(el("text", { x: C, y: C + 4, "class": "center-num word" }, "Today"));
+      svg.appendChild(el("text", { x: C, y: C + 18, "class": "center-unit" }, "ON THE WHEEL"));
+    } else {
+      svg.appendChild(el("text", { x: C, y: C + 9, "class": "center-num" }, String(days)));
+      svg.appendChild(el("text", { x: C, y: C + 23, "class": "center-unit" }, days === 1 ? "DAY TO GO" : "DAYS TO GO"));
+    }
+
+    var box = document.getElementById("wheel");
+    box.innerHTML = "";
+    box.appendChild(svg);
+    sizeLabels();
+  }
+
+  function sizeLabels() {
+    var box = document.getElementById("wheel");
+    box.classList.toggle("small-wheel", box.getBoundingClientRect().width < 175);
+  }
+
+  var fmtDay = { weekday: "long", month: "long", day: "numeric" };
+  var fmtShort = { month: "long", day: "numeric" };
+  var fmtTime = { hour: "numeric", minute: "2-digit" };
+
+  function render() {
+    var now = new Date();
+    var today = dayKey(now);
+    var list = eventsAround(now.getFullYear());
+
+    var idx = 0;
+    while (idx < list.length && list[idx].key < today) idx++;
+    var next = list[idx], prev = list[idx - 1], after = list[idx + 1];
+    var days = Math.round((next.key - today) / 86400000);
+
+    var span = next.start - prev.start;
+    var frac = days === 0 ? 1 : Math.min(1, Math.max(0, (now - prev.start) / span));
+
+    // text
+    document.getElementById("ebFull").textContent = days === 0 ? "Today on the Wheel" : "Next on the Wheel";
+    document.getElementById("ebCompact").textContent =
+      days === 0 ? "Today" : days === 1 ? "Tomorrow" : "In " + days + " days";
+    document.getElementById("name").textContent = next.s.name;
+
+    var whenHtml = next.s.sub + " &middot; " + next.when.toLocaleDateString(undefined, fmtDay);
+    if (next.exact) whenHtml += "<br>Exact moment at <b>" + next.when.toLocaleTimeString(undefined, fmtTime) + "</b>";
+    document.getElementById("when").innerHTML = whenHtml;
+    document.getElementById("desc").textContent = next.s.desc;
+    document.getElementById("then").innerHTML =
+      "Then <span>" + after.s.name + "</span> &middot; " + after.when.toLocaleDateString(undefined, fmtShort);
+
+    drawWheel(prev, next, frac, days);
+  }
+
+  render();
+  setInterval(render, 60 * 1000);                 // keeps it fresh past midnight
+  window.addEventListener("resize", sizeLabels);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+})();
+</script>
+</body>
+</html>
